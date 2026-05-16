@@ -1,0 +1,15 @@
+Payments service — operational notes
+
+The payments service depends on the payments-db Postgres instance. If the
+database becomes unavailable, the service queues incoming transactions in
+memory and replays them once the connection is restored. This queue is not
+persisted, so a process restart during an outage will lose queued transactions.
+
+Known issues:
+- RefundService.process can throw a NullPointerException when a refund request
+  references a transaction that was never recorded. Tracked as a follow-up.
+- Disk usage on /var/lib/payments should be watched; it grows with the local
+  transaction journal and is not rotated automatically.
+
+For incident response, start with the application log at
+/var/log/payments/app.log and grep for ERROR.
